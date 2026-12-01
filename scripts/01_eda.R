@@ -286,11 +286,22 @@ print(cambio_relativo %>%
         select(variable, Control, Calor, percent_change))
 
 etiquetas_clave <- c(
-  A_net = "Fotosíntesis (umol CO2 m-2 s-1)",
-  K_mg_g = "Potasio (mg/g)",
-  Prolina = "Prolina (AU)"
+  A_net = '"Fotosíntesis neta ("*mu*"mol "*CO[2]*" "*m^-2*" "*s^-1*")"',
+  K_mg_g = '"Potasio (mg "*g^-1*")"',
+  Prolina = '"Prolina (u.a.)"'
 )
 colores_tratamiento <- c(Control = "#0072B2", Calor = "#D55E00")
+fuente_eda <- "Fuente: datos simulados (este repositorio)."
+tema_eda <- theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold"),
+    plot.title.position = "plot",
+    plot.caption = element_text(color = "grey40"),
+    strip.text = element_text(size = 10.5),
+    legend.position = "bottom"
+  )
+
 datos_clave <- datos_largos %>%
   filter(variable %in% names(etiquetas_clave)) %>%
   mutate(
@@ -306,18 +317,16 @@ grafico_distribucion <- ggplot(
   geom_point(shape = 21, color = "#222222", size = 1.5, alpha = 0.8,
              position = position_jitterdodge(jitter.width = 0.08,
                                              dodge.width = 0.75, seed = 42)) +
-  facet_wrap(~ variable, scales = "free_y", nrow = 1) +
+  facet_wrap(~ variable, scales = "free_y", nrow = 1, labeller = label_parsed) +
   scale_fill_manual(values = colores_tratamiento) +
   labs(
     title = "Tres capas bajo control y calor",
     subtitle = "Datos simulados; puntos = muestras individuales",
     x = "Genotipo", y = "Valor (unidad indicada en cada panel)",
     fill = "Tratamiento",
-    caption = "Cajas: mediana y rango intercuartílico; cuatro muestras por combinación."
+    caption = paste(fuente_eda, "Cajas: mediana y rango intercuartílico; n = 4 por combinación.")
   ) +
-  theme_bw(base_size = 11) +
-  theme(legend.position = "bottom", panel.grid.minor = element_blank(),
-        plot.title = element_text(face = "bold"))
+  tema_eda
 
 grafico_relacion <- ggplot(
   integrado %>%
@@ -333,18 +342,42 @@ grafico_relacion <- ggplot(
   labs(
     title = "Fotosíntesis y prolina por tratamiento",
     subtitle = "Relación exploratoria entre fisiología y metabolómica",
-    x = "Fotosíntesis neta (umol CO2 m-2 s-1)",
-    y = "Prolina (abundancia relativa, AU)",
+    x = expression("Fotosíntesis neta"~(mu*mol~CO[2]~m^-2~s^-1)),
+    y = "Prolina (abundancia relativa, u.a.)",
     color = "Genotipo",
-    caption = "Datos simulados; la asociación no implica causalidad."
+    caption = paste(fuente_eda, "n = 20 por panel; la asociación no implica causalidad.")
   ) +
-  theme_bw(base_size = 11) +
-  theme(legend.position = "bottom", panel.grid.minor = element_blank(),
-        plot.title = element_text(face = "bold"))
+  tema_eda
 
 
 # Cambio porcentual Calor vs Control por genotipo y variable (mapa de calor)
 orden_capas <- c("Fisiología", "Ionómica", "Metabolómica")
+etiquetas_mapa <- c(
+  A_net = "Fotosíntesis neta (A_net)",
+  gs = "Conductancia estomática (gs)",
+  Ci = "CO2 intercelular (Ci)",
+  E = "Transpiración (E)",
+  Fv_Fm = "Eficiencia PSII (Fv/Fm)",
+  SPAD = "Clorofila relativa (SPAD)",
+  CTD = "Depresión térmica dosel (CTD)",
+  K_mg_g = "Potasio (K)",
+  Na_mg_g = "Sodio (Na)",
+  Ca_mg_g = "Calcio (Ca)",
+  Mg_mg_g = "Magnesio (Mg)",
+  P_mg_g = "Fósforo (P)",
+  Fe_ug_g = "Hierro (Fe)",
+  Zn_ug_g = "Zinc (Zn)",
+  Mn_ug_g = "Manganeso (Mn)",
+  Glucosa = "Glucosa",
+  Fructosa = "Fructosa",
+  Sacarosa = "Sacarosa",
+  Rafinosa = "Rafinosa",
+  Prolina = "Prolina",
+  GABA = "GABA",
+  Malato = "Malato",
+  Citrato = "Citrato"
+)
+
 cambio_genotipo <- datos_largos %>%
   group_by(layer, variable, genotipo, tratamiento) %>%
   summarise(mean = mean(value, na.rm = TRUE), .groups = "drop") %>%
@@ -365,6 +398,7 @@ grafico_mapa <- ggplot(datos_mapa, aes(x = genotipo, y = variable, fill = percen
   geom_tile(color = "white", linewidth = 0.5) +
   geom_text(aes(label = round(percent_change, 0)), size = 3) +
   facet_grid(layer ~ ., scales = "free_y", space = "free") +
+  scale_y_discrete(labels = etiquetas_mapa) +
   scale_fill_gradient2(
     low = "#0072B2", mid = "white", high = "#D55E00", midpoint = 0,
     limits = c(-limite_color, limite_color), name = "Cambio (%)"
@@ -379,6 +413,7 @@ grafico_mapa <- ggplot(datos_mapa, aes(x = genotipo, y = variable, fill = percen
   theme(panel.grid = element_blank(), legend.position = "right",
         plot.title = element_text(face = "bold", size = 11),
         plot.title.position = "plot",
+        plot.caption = element_text(color = "grey40"),
         strip.text.y = element_text(angle = 0, face = "bold"))
 alto_mapa <- 2 + 0.3 * length(columnas_medicion)
 

@@ -169,16 +169,24 @@ La fotosíntesis neta baja de `r fmt(medias_trat$A_net_m[1])` a `r fmt(medias_tr
 
 ```{r}
 #| label: fig-genotipos
-#| fig-cap: "Fotosíntesis neta media estimada (µmol CO2 m-2 s-1) por genotipo y tratamiento, con intervalo de confianza del 95 % (modelo lineal con tratamiento × genotipo + bloque; n = 4 por combinación). Las letras comparan genotipos dentro de cada tratamiento (Sidak); letras distintas indican diferencias."
+#| fig-cap: "Fotosíntesis neta media estimada (µmol CO2 m-2 s-1) por genotipo y tratamiento, con intervalo de confianza del 95 % (modelo lineal con tratamiento × genotipo + bloque; n = 4 por combinación). Puntos grises: plantas individuales. Las letras comparan genotipos dentro de cada tratamiento (Sidak); letras distintas indican diferencias."
+maximos_gen <- datos %>%
+  group_by(genotipo, tratamiento) %>%
+  summarise(maximo = max(A_net), .groups = "drop")
 datos_em <- cld_genotipo %>%
+  left_join(maximos_gen, by = c("genotipo", "tratamiento")) %>%
   mutate(tratamiento = factor(tratamiento, levels = c("Control", "Calor")))
+set.seed(42)
 g2 <- ggplot(datos_em, aes(genotipo, emmean, color = tratamiento)) +
+  geom_jitter(data = datos, aes(genotipo, A_net),
+              width = 0.12, size = 2, alpha = 0.35, color = "grey45",
+              inherit.aes = FALSE) +
   geom_pointrange(aes(ymin = lower.CL, ymax = upper.CL), size = 0.7) +
-  geom_text(aes(y = upper.CL, label = grupo), vjust = -0.8,
+  geom_text(aes(y = pmax(maximo, upper.CL), label = grupo), vjust = -0.8,
             show.legend = FALSE, size = 4.2) +
   facet_wrap(~ tratamiento) +
   scale_color_manual(values = colores_trat, guide = "none") +
-  scale_y_continuous(expand = expansion(mult = c(0.05, 0.12))) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.14))) +
   labs(title = "Bajo calor, G1 y G3 sostienen más fotosíntesis",
        x = "Genotipo", y = etiqueta_anet, caption = fuente) +
   tema
@@ -204,9 +212,10 @@ Bajo calor, G1 y G3 conservan entre `r fmt(min(a_dest))` y `r fmt(max(a_dest))` 
 
 ```{r}
 #| label: fig-potasio
-#| fig-cap: !expr 'paste0("Fotosíntesis neta (µmol CO2 m-2 s-1) frente a potasio en hoja (mg g-1) en las plantas bajo calor (n = ", nrow(calor), "). Color por genotipo; recta de ajuste lineal.")'
+#| fig-cap: !expr 'paste0("Fotosíntesis neta (µmol CO2 m-2 s-1) frente a potasio en hoja (mg g-1) en las plantas bajo calor (n = ", nrow(calor), "). Color por genotipo; línea punteada de tendencia exploratoria.")'
 g3 <- ggplot(calor, aes(K_mg_g, A_net)) +
-  geom_smooth(method = "lm", se = FALSE, color = "grey50", linewidth = 0.8) +
+  geom_smooth(method = "lm", se = FALSE, color = "grey55",
+              linewidth = 0.7, linetype = "dashed") +
   geom_point(aes(color = genotipo), size = 3, alpha = 0.9) +
   scale_color_manual(values = colores_gen) +
   annotate("label", x = -Inf, y = Inf, hjust = -0.1, vjust = 1.3,

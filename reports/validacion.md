@@ -1,6 +1,6 @@
 # Validación de datos contra el diccionario
 
-Fecha de ejecución: 2026-11-20
+Fecha de ejecución: 2026-12-01
 
 Datos simulados. Referencia: `data/diccionario_datos.csv`.
 
