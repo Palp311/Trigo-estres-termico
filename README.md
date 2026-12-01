@@ -32,7 +32,7 @@ Anexos: [informe borrador](https://palp311.github.io/Trigo-estres-termico/report
    renv::restore()
    ```
 
-2. Ejecuta el análisis desde la consola de R (valida y integra las tres tablas en `data/processed/`, guarda los resúmenes en `tables/eda_*.csv` y las figuras en `figures/eda/`):
+2. Ejecuta el análisis desde la consola de R (valida e integra las tres tablas en `data/processed/`, guarda los resúmenes en `tables/eda_*.csv` y las figuras en `figures/eda/`):
 
    ```r
    source("scripts/01_eda.R")
